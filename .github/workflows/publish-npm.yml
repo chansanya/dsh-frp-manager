@@ -5,6 +5,12 @@ on:
     tags:
       - 'v*'
 
+# `id-token: write` is what lets GitHub mint the OIDC token that npm's
+# trusted publishing verifies. No NPM_TOKEN secret is used at all.
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -18,7 +24,9 @@ jobs:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
 
+      # Tokenless OIDC + provenance need npm >= 11.5.
+      - name: Upgrade npm
+        run: npm install -g npm@latest
+
       - name: Publish
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance
