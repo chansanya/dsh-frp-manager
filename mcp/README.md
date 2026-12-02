@@ -80,4 +80,25 @@ node src/index.js
 }
 ```
 
-> WSL 里 `FRPC_ADMIN_URL` 用宿主机网关 IP(如 `172.31.16.1`)或开 `networkingMode=mirrored` 后用 `127.0.0.1`;纯 Windows 用 `127.0.0.1`。
+## 其他机器接入
+
+三步:**clone → npm install → 在 MCP 客户端填本机的 env**。
+
+```bash
+git clone https://github.com/chansanya/dsh-frp-manager.git
+cd dsh-frp-manager/mcp
+npm install
+```
+
+然后按上面的「接入 DSH」或「接入 Claude Code」配置,把 `env` 填成**这台机器自己**的值:
+
+| 机器类型 | `FRPC_ADMIN_URL` | `FRPC_CONFIG_PATH` |
+|---|---|---|
+| 纯 Windows | `http://127.0.0.1:7400` | `C:\tools\frp\frpc.toml` |
+| Windows + WSL(MCP 跑在 WSL) | `http://<宿主机网关IP>:7400`(或 mirrored 后 `127.0.0.1`) | `E:\tools\frp\frpc.toml`(自动转 `/mnt/e/...`) |
+
+关键点:
+
+1. MCP server 要跑在能连到 frpc 管理接口的地方(纯 Windows 在 Windows 上跑,WSL 在 WSL 里跑);
+2. `lib/toml.js` 的 `isWsl()`/`toLocalPath()` 会自动判断环境并做路径转换,同一套代码两种机器通用;
+3. 代码不用改,唯一变的是每台机器 MCP 配置里的 `env` 那几行。
