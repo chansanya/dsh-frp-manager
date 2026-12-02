@@ -3,9 +3,26 @@
 一个 **stdio MCP server**,把 frp 隧道管理暴露成标准 MCP 工具,任何 MCP 客户端
 (DSH、Claude Code、Cursor、Codex …)都能连。
 
-复用仓库根目录的 `lib/toml.js`(行级编辑 `frpc.toml`),双后端自动探测:
+自包含(内置 `src/toml.js` 行级编辑 `frpc.toml`),双后端自动探测:
 - `store`(frpc ≥ 0.68):纯 HTTP API;
 - `file`(frpc 0.52~0.67):改配置 + `/api/reload` 热重载(带备份与回滚)。
+
+## 安装
+
+发布到 npm 后(包名 `frp-manage-mcp`),直接 `npx` 拉起,无需 clone:
+
+```bash
+npx -y frp-manage-mcp
+```
+
+本地开发调试:
+
+```bash
+git clone https://github.com/chansanya/dsh-frp-manager.git
+cd dsh-frp-manager/mcp
+npm install
+node src/index.js
+```
 
 ## 暴露的工具
 
@@ -29,18 +46,6 @@ frp 信息因机器而异,所以通过 MCP 客户端的 `env` 传入,不用改�
 | `FRPC_PROTECTED_NAMES` | `dsh-web,rdp-tcp,magpie` | 逗号分隔,禁止删除 |
 | `FRPC_TIMEOUT_MS` | `10000` | 请求超时 |
 
-## 手动测试
-
-```bash
-cd mcp
-npm install
-FRPC_ADMIN_URL="http://172.31.16.1:7400" \
-FRPC_ADMIN_USER="admin" \
-FRPC_ADMIN_PASSWORD="…" \
-FRPC_CONFIG_PATH='E:\tools\frp\frpc.toml' \
-node src/index.js
-```
-
 ## 接入 DSH(dsh-mcp-client)
 
 在 profile 的 `cordis.patch.yml` 加一段(和现有 magpie-mcp-* 同款):
@@ -52,8 +57,8 @@ node src/index.js
       config:
         serverName: "frp-manage"
         transport: "stdio"
-        command: "node"
-        args: [ "/path/to/dsh-frp-manager/mcp/src/index.js" ]
+        command: "npx"
+        args: [ "-y", "frp-manage-mcp" ]
         env:
           FRPC_ADMIN_URL: "http://172.31.16.1:7400"
           FRPC_ADMIN_USER: "admin"
@@ -67,8 +72,8 @@ node src/index.js
 {
   "mcpServers": {
     "frp-manage": {
-      "command": "node",
-      "args": ["/path/to/dsh-frp-manager/mcp/src/index.js"],
+      "command": "npx",
+      "args": ["-y", "frp-manage-mcp"],
       "env": {
         "FRPC_ADMIN_URL": "http://172.31.16.1:7400",
         "FRPC_ADMIN_USER": "admin",
@@ -82,15 +87,9 @@ node src/index.js
 
 ## 其他机器接入
 
-三步:**clone → npm install → 在 MCP 客户端填本机的 env**。
+发布后,别的机器**不用 clone**,直接在 MCP 客户端里配 `npx` + 自己的 `env` 即可。
 
-```bash
-git clone https://github.com/chansanya/dsh-frp-manager.git
-cd dsh-frp-manager/mcp
-npm install
-```
-
-然后按上面的「接入 DSH」或「接入 Claude Code」配置,把 `env` 填成**这台机器自己**的值:
+每台机器只需填这 3~4 个值:
 
 | 机器类型 | `FRPC_ADMIN_URL` | `FRPC_CONFIG_PATH` |
 |---|---|---|
@@ -100,5 +99,5 @@ npm install
 关键点:
 
 1. MCP server 要跑在能连到 frpc 管理接口的地方(纯 Windows 在 Windows 上跑,WSL 在 WSL 里跑);
-2. `lib/toml.js` 的 `isWsl()`/`toLocalPath()` 会自动判断环境并做路径转换,同一套代码两种机器通用;
+2. 内置 `src/toml.js` 的 `isWsl()`/`toLocalPath()` 会自动判断环境并做路径转换,同一套代码两种机器通用;
 3. 代码不用改,唯一变的是每台机器 MCP 配置里的 `env` 那几行。

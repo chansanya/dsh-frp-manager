@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * frp-manage MCP server (stdio): exposes frp tunnel management as MCP tools.
  * Run it with `node src/index.js`; each MCP client config supplies the machine's

@@ -1,11 +1,35 @@
 {
-  "name": "dsh-frp-manager-mcp",
+  "name": "frp-manage-mcp",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "description": "MCP server for managing frp tunnels without restarting frpc",
+  "license": "MIT",
+  "author": "chansanya",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chansanya/dsh-frp-manager.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/chansanya/dsh-frp-manager/tree/main/mcp",
+  "keywords": [
+    "mcp",
+    "frp",
+    "frpc",
+    "tunnel",
+    "reverse-proxy",
+    "deepseek-harness"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "bin": {
     "frp-manage-mcp": "src/index.js"
   },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "start": "node src/index.js"
   },

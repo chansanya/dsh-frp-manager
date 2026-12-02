@@ -20,7 +20,7 @@ import {
   removeProxyFromContent,
   splitLines,
   toLocalPath,
-} from '../../lib/toml.js'
+} from './toml.js'
 
 const PROXY_TYPES = ['tcp', 'udp', 'http', 'https', 'tcpmux', 'stcp', 'sudp', 'xtcp']
 

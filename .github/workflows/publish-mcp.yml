@@ -1,0 +1,32 @@
+name: Publish mcp to npm
+
+on:
+  push:
+    tags:
+      - 'mcp-v*'
+
+# OIDC trusted publishing: no token, verified against the `frp-manage-mcp`
+# package's trusted publisher (chansanya/dsh-frp-manager + this workflow).
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Upgrade npm
+        run: npm install -g npm@latest
+
+      - name: Publish mcp
+        working-directory: mcp
+        run: npm publish --provenance
