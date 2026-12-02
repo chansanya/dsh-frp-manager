@@ -120,6 +120,17 @@ dsh plugin --profile web add https://github.com/chansanya/dsh-frp-manager/releas
 删掉 preview 隧道
 ```
 
+## MCP server(跨框架)
+
+仓库里的 `mcp/` 是一个独立的 **MCP server**(npm 包 `frp-manage-mcp`),把同样的能力
+暴露给任何 MCP 客户端(Claude Code、Cursor、Codex …)。
+
+```bash
+npx -y frp-manage-mcp
+```
+
+接入方式与 env 配置见 [mcp/README.md](mcp/README.md)。
+
 ## WSL / Windows 说明
 
 frpc 跑在 Windows 宿主机、开发服务跑在 WSL 时:

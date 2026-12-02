@@ -26,6 +26,7 @@ export default defineUserConfig({
             '/guide/README.md',
             '/guide/configuration.md',
             '/guide/architecture.md',
+            '/guide/mcp.md',
           ],
         },
       ],
