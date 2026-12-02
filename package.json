@@ -1,7 +1,6 @@
 {
   "name": "dsh-frp-manager",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Let the DeepSeek Harness agent add, list, and remove frp tunnels (store or config-file+reload backend) without restarting frpc, so the remote control tunnel stays up.",
   "license": "MIT",

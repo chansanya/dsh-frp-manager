@@ -58,36 +58,42 @@ file 后端的安全流程:**备份 `.bak` → 改 frpc.toml → `/api/reload` �
 `node <DSH安装目录>/node_modules/@deepseek-ai/dsh/lib/bin.js plugin …` 代替。
 
 底层都是 `pnpm add`,所以 `dsh plugin … add <目标>` 接受 pnpm 支持的目标:
-本地目录、git URL、tarball URL。
+npm 包名、本地目录、git URL、tarball URL。
 
-### 方式一:本地目录(开发/试用)
+### 方式一:npm(发布后,推荐)
 
 ```bash
-git clone https://github.com/<you>/dsh-frp-manager.git
+dsh plugin --profile web add dsh-frp-manager
+```
+
+### 方式二:本地目录(开发/试用)
+
+```bash
+git clone https://github.com/chansanya/dsh-frp-manager.git
 cd dsh-frp-manager
 dsh plugin --profile web add .
 ```
 
 或图形界面:**Settings → Plugins → Add plugin → 选本地目录**。
 
-### 方式二:GitHub 直装(git URL)
+### 方式三:GitHub 直装(git URL)
 
 ```bash
-dsh plugin --profile web add github:<you>/dsh-frp-manager
+dsh plugin --profile web add github:chansanya/dsh-frp-manager
 # 指定 tag:
-dsh plugin --profile web add github:<you>/dsh-frp-manager#v0.1.0
+dsh plugin --profile web add github:chansanya/dsh-frp-manager#v0.1.0
 ```
 
-### 方式三:GitHub Release 的 .tgz
+### 方式四:GitHub Release 的 .tgz
 
 本地 `npm pack` 打出 `dsh-frp-manager-0.1.0.tgz`,上传到 GitHub Release,然后:
 
 ```bash
-dsh plugin --profile web add https://github.com/<you>/dsh-frp-manager/releases/download/v0.1.0/dsh-frp-manager-0.1.0.tgz
+dsh plugin --profile web add https://github.com/chansanya/dsh-frp-manager/releases/download/v0.1.0/dsh-frp-manager-0.1.0.tgz
 ```
 
-> 说明:方式二/三会把包**复制**进 profile(非 symlink 链接),依赖解析最干净;
-> 方式一(本地目录)是 symlink 链接,插件已声明 peerDependencies 配合 DSH 的
+> 说明:方式一/三/四会把包**复制**进 profile(非 symlink 链接),依赖解析最干净;
+> 方式二(本地目录)是 symlink 链接,插件已声明 peerDependencies 配合 DSH 的
 > 链接包解析,同样可用。
 
 ## 配置
