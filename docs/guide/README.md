@@ -20,9 +20,15 @@ webServer.password = "…"
 `node <DSH安装目录>/node_modules/@deepseek-ai/dsh/lib/bin.js plugin …` 代替。
 
 底层都是 `pnpm add`,所以 `dsh plugin … add <目标>` 接受 pnpm 支持的目标:
-本地目录、git URL、tarball URL。
+npm 包名、本地目录、git URL、tarball URL。
 
-### 方式一:本地目录(开发/试用)
+### 方式一:npm(发布后,推荐)
+
+```bash
+dsh plugin --profile web add dsh-frp-manager
+```
+
+### 方式二:本地目录(开发/试用)
 
 ```bash
 git clone https://github.com/chansanya/dsh-frp-manager.git
@@ -32,7 +38,7 @@ dsh plugin --profile web add .
 
 或图形界面:**Settings → Plugins → Add plugin → 选本地目录**。
 
-### 方式二:GitHub 直装(git URL)
+### 方式三:GitHub 直装(git URL)
 
 ```bash
 dsh plugin --profile web add github:chansanya/dsh-frp-manager
@@ -40,7 +46,7 @@ dsh plugin --profile web add github:chansanya/dsh-frp-manager
 dsh plugin --profile web add github:chansanya/dsh-frp-manager#v0.1.0
 ```
 
-### 方式三:GitHub Release 的 .tgz
+### 方式四:GitHub Release 的 .tgz
 
 本地 `npm pack` 打出 `dsh-frp-manager-0.1.0.tgz`,上传到 GitHub Release,然后:
 
