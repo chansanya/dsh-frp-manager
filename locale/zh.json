@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "FRP 隧道管理",
+    "description": "让 agent 在不重启 frpc 的前提下新增、列出、删除 frp 隧道(store 或「改配置+热重载」双后端),远程控制隧道不会断。可配置 frpc admin API 地址、账号密码,以及 file 后端的配置文件路径。"
+  }
+}

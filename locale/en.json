@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "FRP tunnel manager",
+    "description": "Lets the agent add, list, and remove frp tunnels (store or config-file+reload backend) without restarting frpc, so the remote control tunnel stays up. Configure the frpc admin API address, credentials, and the config file path for the file backend."
+  }
+}

@@ -1,0 +1,4 @@
+- insert:
+    - id: frp-manager
+      name: 'dsh-frp-manager'
+      config: {}
