@@ -138,6 +138,30 @@ frpc 跑在 Windows 宿主机、开发服务跑在 WSL 时:
 - **备份 + 回滚**:写文件前存 `.bak`,reload 失败自动还原;
 - **只增删、不原地改**:frp 的 reload 行为是"新增/删除块不断旧连接,原地改会断",插件只做增删。
 
+## 发布到 npm
+
+用 GitHub Actions + npm OIDC 信任发布,无需保存 token。
+
+**一次性 npm 配置:**
+
+1. 登录 npmjs.com,进入 `dsh-frp-manager` 的 **Settings → Trusted publishers → Add trusted publisher**;
+2. 选 **GitHub Actions**,填:
+   - Organization/User:`chansanya`
+   - Repository:`dsh-frp-manager`
+   - Workflow filename:`publish-npm.yml`(文件名一字不差)
+   - Environment:留空
+
+**注意**:包必须先存在于 npm 才能加 trusted publisher——新包先在 npm 网站占名,或首次用 token 手动 `npm publish` 一次。
+
+**发布流程:**
+
+```bash
+# 1. 改 version(0.1.0 → 0.1.1),npm 不允许覆盖同版本
+# 2. 打 tag 并推送,触发 .github/workflows/publish-npm.yml
+git tag v0.1.1
+git push origin v0.1.1
+```
+
 ## 文档
 
 在线文档(由 VuePress 生成):https://chansanya.github.io/dsh-frp-manager/
