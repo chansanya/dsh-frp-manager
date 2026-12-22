@@ -2,6 +2,13 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/),版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## v0.1.1 (2026-12-22)
+
+### 修复
+
+- **兼容 DSH 0.3**。`peerDependencies` 把 `@deepseek-ai/dsh-tools` 钉死在 `0.2.2-rc.5`，DSH 0.3 会把插件判为不兼容而拒绝加载。插件用到的 `defineTool`、`ctx.tools.register`、`webServer.register` 在 0.3.0-rc.4 中签名未变。
+- 新增 `engines.dsh` 直接声明支持范围：`>=0.2.2-rc.1 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0-0`。存在时 DSH 以它为准，忽略旧的 peer 范围。
+
 ## v0.1.0 (2026-12-02)
 
 首个正式版本。
