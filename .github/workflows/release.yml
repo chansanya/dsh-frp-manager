@@ -1,0 +1,110 @@
+# Create a GitHub Release when a version tag is pushed.
+#
+# The tag is the trigger because it is the step a maintainer already takes:
+# bump package.json, add the changelog entry, commit, then push the tag.
+#
+# The npm publish runs in publish-npm.yml, separately: a registry outage should
+# not block the GitHub Release, and each can be re-run on its own.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # Re-run for a tag that already exists (for example when the job failed and
+  # the tag is still in place).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish, e.g. v0.1.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Resolve the version
+        id: version
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if [ -z "$TAG" ]; then
+            echo "::error::No tag resolved (ref=${{ github.ref_name }})"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          PKG=$(node -p "require('./package.json').version")
+          if [ "$PKG" != "$VERSION" ]; then
+            echo "::error::package.json is $PKG but the tag is $TAG — bump one of them"
+            exit 1
+          fi
+          echo "package.json matches $VERSION"
+
+      - name: Extract the release notes
+        id: notes
+        run: |
+          # This changelog writes its headings as `## v0.1.1 (2026-12-22)` — with
+          # the v prefix and a date — so match either form: the heading may be
+          # `## <version>` or `## v<version>`, optionally followed by more text.
+          VERSION="${{ steps.version.outputs.version }}"
+          NOTES=$(awk -v ver="$VERSION" '
+            $0 ~ "^## v?" ver "([[:space:]]|$)" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md)
+
+          # Trim leading and trailing blank lines.
+          NOTES=$(printf '%s\n' "$NOTES" | sed -e '/./,$!d' | tac | sed -e '/./,$!d' | tac)
+
+          if [ -z "$NOTES" ]; then
+            echo "::error::CHANGELOG.md has no '## v$VERSION' or '## $VERSION' section"
+            exit 1
+          fi
+
+          {
+            echo 'body<<RELEASE_EOF'
+            echo "$NOTES"
+            echo ''
+            echo '---'
+            echo ''
+            echo '```bash'
+            echo 'dsh plugin --profile <profile> add dsh-frp-manager'
+            echo '```'
+            echo 'RELEASE_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check the sources parse
+        run: |
+          node --check index.js
+          node --check client.js
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('locale/en.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('locale/zh.json','utf8'))"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          BODY: ${{ steps.notes.outputs.body }}
+        run: |
+          # Re-running on the same tag updates the existing release instead of
+          # failing, so a retry after a transient error is harmless.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists; updating notes"
+            gh release edit "$TAG" --notes "$BODY"
+          else
+            gh release create "$TAG" --title "$TAG" --notes "$BODY" --verify-tag
+          fi
