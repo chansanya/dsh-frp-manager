@@ -2,6 +2,12 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/),版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## v0.1.2 (2026-12-28)
+
+### 修复
+
+- **兼容 DSH 0.4**。扩展 `engines.dsh` 范围以包含 `>=0.4.0-rc.1 <0.5.0-0`。插件使用的 `defineTool`、`ctx.tools.register`、`webServer.register`、`settings.section` 与 `remote.settings`（Cordis 4.3.0 兼容层自动归一化 `.` 到 `:`）在 DSH 0.4.0-rc.1 中均保持兼容。
+
 ## v0.1.1 (2026-12-22)
 
 ### 修复
